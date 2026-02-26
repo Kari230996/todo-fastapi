@@ -43,19 +43,7 @@ REST API для управления проектами и задачами.
 
 ## 1 Подготовка
 
-Создайте файл `.env` в корне проекта.
-
-Пример:
-
-```env
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=postgres
-POSTGRES_DB=app
-POSTGRES_HOST=db
-POSTGRES_PORT=5432
-
-SECRET=supersecretkeythatismorethan32byteslong
-```
+Переименуйте файл `.env.example` на `.env` в корне проекта и вставьте нужные данные, если надо.
 
 ---
 
