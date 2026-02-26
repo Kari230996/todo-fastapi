@@ -74,16 +74,14 @@ http://localhost:8000/docs
 
 ```bash
 cd infra
-docker compose --env-file ../.env exec app \
-alembic revision --autogenerate -m "initial"
+docker compose --env-file ../.env exec app alembic revision --autogenerate -m "initial"
 ```
 
 ## Применение миграций
 
 ```bash
 cd infra
-docker compose --env-file ../.env exec app \
-alembic upgrade head
+docker compose --env-file ../.env exec app alembic upgrade head
 ```
 
 ---
