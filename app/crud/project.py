@@ -1,33 +1,69 @@
-from sqlalchemy.orm import Session
+from typing import List, Optional
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.project import Project
 
 
 class CRUDProject:
-    def create(self, db: Session, data: dict) -> Project:
+
+    async def create(
+        self,
+        db: AsyncSession,
+        data: dict
+    ) -> Project:
         project = Project(**data)
         db.add(project)
-        db.commit()
-        db.refresh(project)
+        await db.commit()
+        await db.refresh(project)
         return project
 
-    def get_by_owner(self, db: Session, owner_id: int):
-        return db.query(Project).filter(Project.owner_id == owner_id).all()
+    async def get_by_owner(
+        self,
+        db: AsyncSession,
+        owner_id: int
+    ) -> List[Project]:
+        result = await db.execute(
+            select(Project).where(Project.owner_id == owner_id)
+        )
+        return result.scalars().all()
 
-    def get_by_id(self, db: Session, project_id: int):
-        return db.query(Project).filter(Project.id == project_id).first()
+    async def get_by_id_and_owner(
+        self,
+        db: AsyncSession,
+        project_id: int,
+        owner_id: int
+    ) -> Optional[Project]:
+        result = await db.execute(
+            select(Project).where(
+                Project.id == project_id,
+                Project.owner_id == owner_id
+            )
+        )
+        return result.scalar_one_or_none()
 
-    def update(self, db: Session, db_obj: Project, data: dict):
+    async def update(
+        self,
+        db: AsyncSession,
+        db_obj: Project,
+        data: dict
+    ) -> Project:
         for field, value in data.items():
             if value is not None:
                 setattr(db_obj, field, value)
-        db.commit()
-        db.refresh(db_obj)
+
+        await db.commit()
+        await db.refresh(db_obj)
         return db_obj
 
-    def delete(self, db: Session, db_obj: Project):
-        db.delete(db_obj)
-        db.commit()
+    async def delete(
+        self,
+        db: AsyncSession,
+        db_obj: Project
+    ) -> None:
+        await db.delete(db_obj)
+        await db.commit()
 
 
-project_crud = CRUDProject(Project)
+project_crud = CRUDProject()

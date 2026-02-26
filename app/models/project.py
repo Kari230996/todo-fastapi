@@ -1,23 +1,40 @@
+from datetime import datetime
+from typing import List, TYPE_CHECKING
+
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import Integer, String, ForeignKey, DateTime
-from sqlalchemy.sql import func
+from sqlalchemy import String, ForeignKey, DateTime
 
 from app.core.db import Base
+
+
+if TYPE_CHECKING:
+    from app.models.user import User
+    from app.models.task import Task
 
 
 class Project(Base):
     __tablename__ = "projects"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    id: Mapped[int] = mapped_column(primary_key=True)
+
     name: Mapped[str] = mapped_column(String(255), nullable=False)
+
     description: Mapped[str | None] = mapped_column(String, nullable=True)
 
     owner_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("users.id", ondelete="CASCADE")
+        ForeignKey("users.id", ondelete="CASCADE")
     )
 
-    created_at: Mapped = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow,
     )
 
-    owner = relationship("User", backref="projects")
+    owner: Mapped["User"] = relationship(
+        back_populates="projects"
+    )
+
+    tasks: Mapped[List["Task"]] = relationship(
+        back_populates="project",
+        cascade="all, delete-orphan"
+    )

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, status
-from sqlalchemy.orm import Session
-from app.api.api_server.project import project_service
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.api_server.project import project_service
 from app.core.dep import get_db
 from app.schemas.project import (
     ProjectCreate,
@@ -11,8 +11,8 @@ from app.schemas.project import (
 from app.auth.fastapi_users import fastapi_users
 from app.models.user import User
 
-router = APIRouter()
 
+router = APIRouter()
 
 current_user = fastapi_users.current_user()
 
@@ -21,11 +21,11 @@ current_user = fastapi_users.current_user()
     "/",
     response_model=list[ProjectRead],
 )
-def get_projects(
-    db: Session = Depends(get_db),
+async def get_projects(
+    db: AsyncSession = Depends(get_db),
     user: User = Depends(current_user),
 ):
-    return project_service.get_projects(
+    return await project_service.get_projects(
         session=db,
         user_id=user.id,
     )
@@ -35,12 +35,12 @@ def get_projects(
     "/{project_id}",
     response_model=ProjectRead,
 )
-def get_project(
+async def get_project(
     project_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     user: User = Depends(current_user),
 ):
-    return project_service.get_project(
+    return await project_service.get_project(
         session=db,
         project_id=project_id,
         user_id=user.id,
@@ -52,12 +52,12 @@ def get_project(
     response_model=ProjectRead,
     status_code=status.HTTP_201_CREATED,
 )
-def create_project(
+async def create_project(
     data: ProjectCreate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     user: User = Depends(current_user),
 ):
-    return project_service.create_project(
+    return await project_service.create_project(
         session=db,
         user_id=user.id,
         data=data,
@@ -68,13 +68,13 @@ def create_project(
     "/{project_id}",
     response_model=ProjectRead,
 )
-def update_project(
+async def update_project(
     project_id: int,
     data: ProjectUpdate,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     user: User = Depends(current_user),
 ):
-    return project_service.update_project(
+    return await project_service.update_project(
         session=db,
         project_id=project_id,
         user_id=user.id,
@@ -86,12 +86,12 @@ def update_project(
     "/{project_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
-def delete_project(
+async def delete_project(
     project_id: int,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
     user: User = Depends(current_user),
 ):
-    project_service.delete_project(
+    await project_service.delete_project(
         session=db,
         project_id=project_id,
         user_id=user.id,

@@ -1,5 +1,5 @@
 from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.crud.project import project_crud
 from app.schemas.project import ProjectCreate, ProjectUpdate
@@ -7,30 +7,31 @@ from app.schemas.project import ProjectCreate, ProjectUpdate
 
 class ProjectService:
 
-    def get_projects(
+    async def get_projects(
         self,
         *,
-        session: Session,
+        session: AsyncSession,
         user_id: int,
     ):
-        return project_crud.get_by_owner(
+        return await project_crud.get_by_owner(
             db=session,
             owner_id=user_id,
         )
 
-    def get_project(
+    async def get_project(
         self,
         *,
-        session: Session,
+        session: AsyncSession,
         project_id: int,
         user_id: int,
     ):
-        project = project_crud.get_by_id(
+        project = await project_crud.get_by_id_and_owner(
             db=session,
             project_id=project_id,
+            owner_id=user_id,
         )
 
-        if not project or project.owner_id != user_id:
+        if not project:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Проект не найден",
@@ -38,14 +39,14 @@ class ProjectService:
 
         return project
 
-    def create_project(
+    async def create_project(
         self,
         *,
-        session: Session,
+        session: AsyncSession,
         user_id: int,
         data: ProjectCreate,
     ):
-        return project_crud.create(
+        return await project_crud.create(
             db=session,
             data={
                 **data.model_dump(),
@@ -53,15 +54,15 @@ class ProjectService:
             },
         )
 
-    def update_project(
+    async def update_project(
         self,
         *,
-        session: Session,
+        session: AsyncSession,
         project_id: int,
         user_id: int,
         data: ProjectUpdate,
     ):
-        project = self.get_project(
+        project = await self.get_project(
             session=session,
             project_id=project_id,
             user_id=user_id,
@@ -73,7 +74,7 @@ class ProjectService:
         )
 
         if update_data:
-            return project_crud.update(
+            return await project_crud.update(
                 db=session,
                 db_obj=project,
                 data=update_data,
@@ -81,20 +82,20 @@ class ProjectService:
 
         return project
 
-    def delete_project(
+    async def delete_project(
         self,
         *,
-        session: Session,
+        session: AsyncSession,
         project_id: int,
         user_id: int,
     ):
-        project = self.get_project(
+        project = await self.get_project(
             session=session,
             project_id=project_id,
             user_id=user_id,
         )
 
-        project_crud.delete(
+        await project_crud.delete(
             db=session,
             db_obj=project,
         )
